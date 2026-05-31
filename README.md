@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bloom — Cute Period Tracker PWA
 
-## Getting Started
+A progressive web app for tracking periods, cravings, mood, and symptoms — with partner notifications, cycle predictions, and gentle reminders.
 
-First, run the development server:
+## Features
+
+- Cute calendar with period and predicted window highlighting
+- Daily log: period flow, mood, symptoms, cravings
+- Cycle prediction (median length + confidence band)
+- Craving patterns by cycle phase
+- Partner linking via invite code + Web Push notifications
+- Hydration and wellness reminders
+- Food delivery stub (Blinkit / Zomato deep links — API ready)
+
+## Setup
+
+### 1. Install dependencies
+
+```bash
+npm install
+node scripts/generate-icons.mjs
+```
+
+### 2. Supabase
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. Run the migration in `supabase/migrations/001_initial_schema.sql` (SQL Editor)
+3. Enable Email auth (magic link) in Authentication → Providers
+4. Add redirect URL: `http://localhost:3000/auth/callback` (and your production URL)
+
+### 3. Environment variables
+
+Copy `.env.example` to `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in Supabase URL/keys and generate VAPID keys:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+### 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Frontend:** Vercel — set env vars from `.env.example`
+- **Database:** Supabase (migration already applied)
+- **Push:** VAPID keys on Vercel; both users install PWA and enable notifications
 
-## Learn More
+## Partner flow
 
-To learn more about Next.js, take a look at the following resources:
+1. She signs up as **Tracking my cycle**
+2. Partner page → Generate invite code → share with partner
+3. Partner signs up as **Supportive partner** → enters code
+4. Both: Settings → Enable push notifications
+5. She controls which events notify partner (period, craving, mood)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## PWA install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Android:** Chrome → Install app
+- **iOS 16.4+:** Safari → Share → Add to Home Screen → allow notifications
 
-## Deploy on Vercel
+## Not medical advice
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Bloom is for personal wellness tracking only. Consult a healthcare provider for medical concerns.

@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fff5f7;
+  --foreground: #4a3548;
+  --blush: #fce4ec;
+  --blush-deep: #f8b4d9;
+  --lavender: #e8dff5;
+  --lavender-deep: #c9b8e8;
+  --cream: #fff9f0;
+  --mint: #d4f1e8;
+  --coral: #ff8a9b;
+  --period: #ff6b8a;
+  --predicted: #ffc2d4;
+  --card: #ffffff;
+  --muted: #9b8a99;
+  --radius: 1.25rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+  --color-lavender: var(--lavender);
+  --color-lavender-deep: var(--lavender-deep);
+  --color-cream: var(--cream);
+  --color-mint: var(--mint);
+  --color-coral: var(--coral);
+  --color-period: var(--period);
+  --color-predicted: var(--predicted);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-nunito);
+  --radius-xl: var(--radius);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1a1218;
+    --foreground: #f5e8f0;
+    --blush: #3d2835;
+    --blush-deep: #c97ba8;
+    --lavender: #2e2640;
+    --lavender-deep: #9b87c4;
+    --cream: #2a2220;
+    --card: #261c24;
+    --muted: #b8a0b4;
+    --period: #ff6b8a;
+    --predicted: #5c3a48;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  min-height: 100dvh;
+}
+
+.gradient-bg {
+  background: linear-gradient(
+    165deg,
+    var(--background) 0%,
+    var(--blush) 40%,
+    var(--lavender) 100%
+  );
+}
+
+.glass-card {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--blush-deep) 25%, transparent);
 }

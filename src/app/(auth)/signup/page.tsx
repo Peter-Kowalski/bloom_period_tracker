@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -20,26 +21,26 @@ export default function SignupPage() {
     setError(null);
     setMessage(null);
 
-    try {
-      const res = await fetch("/api/auth/otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, name, role }),
-      });
-      const data = (await res.json()) as { error?: string; ok?: boolean };
-
-      if (!res.ok) {
-        setError(data.error ?? "Could not send magic link");
-      } else {
-        setMessage("Check your email to complete signup!");
-      }
-    } catch {
-      setError(
-        "Network error — check your connection, disable ad blockers, and confirm Supabase URL/keys in .env.local."
-      );
-    }
+    const supabase = createClient();
+    const { error: authError } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: { display_name: name, role },
+      },
+    });
 
     setLoading(false);
+    if (authError) {
+      const msg =
+        authError.message === "email rate limit exceeded" ||
+        authError.message.includes("rate limit")
+          ? "Too many emails sent recently. Wait about an hour or try a different email."
+          : authError.message;
+      setError(msg);
+    } else {
+      setMessage("Check your email to complete signup! Open the link in this same browser.");
+    }
   };
 
   return (

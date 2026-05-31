@@ -1,12 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const urlError = searchParams.get("error");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -18,26 +30,25 @@ export default function LoginPage() {
     setError(null);
     setMessage(null);
 
-    try {
-      const res = await fetch("/api/auth/otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = (await res.json()) as { error?: string };
-
-      if (!res.ok) {
-        setError(data.error ?? "Could not send magic link");
-      } else {
-        setMessage("Check your email for a magic link!");
-      }
-    } catch {
-      setError(
-        "Network error — check your connection and .env.local Supabase settings."
-      );
-    }
+    const supabase = createClient();
+    const { error: authError } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
 
     setLoading(false);
+    if (authError) {
+      const msg =
+        authError.message === "email rate limit exceeded" ||
+        authError.message.includes("rate limit")
+          ? "Too many emails sent recently. Wait about an hour or try a different email."
+          : authError.message;
+      setError(msg);
+    } else {
+      setMessage("Check your email for a magic link! Open it in this same browser.");
+    }
   };
 
   return (
@@ -65,6 +76,11 @@ export default function LoginPage() {
         )}
         {error && (
           <p className="mt-4 text-center text-sm text-coral">{error}</p>
+        )}
+        {urlError && !error && (
+          <p className="mt-4 text-center text-sm text-coral">
+            Sign-in link expired or invalid. Request a new magic link below.
+          </p>
         )}
         <p className="mt-6 text-center text-sm text-muted">
           New here?{" "}
